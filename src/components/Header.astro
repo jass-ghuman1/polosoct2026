@@ -7,8 +7,14 @@ const nav = [
   { href: '/private-events', label: 'Private Events' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/about', label: 'About' },
+  { href: '/blog', label: 'Blog' },
 ];
 const current = Astro.url.pathname.replace(/(^|\/)index\.html$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1') || '/';
+function navCurrent(href: string): 'page' | undefined {
+  if (href === '/blog' && (current === '/blog' || current.startsWith('/blog/'))) return 'page';
+  if (current === href) return 'page';
+  return undefined;
+}
 const isHome = current === '/';
 ---
 <header class:list={["site-header", { "is-home": isHome }]} data-header>
@@ -18,7 +24,7 @@ const isHome = current === '/';
     </a>
     <nav class="primary" aria-label="Main">
       <ul>
-        {nav.map((n) => <li><a href={n.href} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a></li>)}
+        {nav.map((n) => <li><a href={n.href} aria-current={navCurrent(n.href)}>{n.label}</a></li>)}
       </ul>
     </nav>
     <div class="actions">
@@ -40,7 +46,7 @@ const isHome = current === '/';
   <nav aria-label="Mobile">
     <ul>
       {nav.map((n, i) => <li style={`--i:${i}`}><a href={n.href}>{n.label}</a></li>)}
-      <li style="--i:5"><a href="/contact">Contact</a></li>
+      <li style={`--i:${nav.length}`}><a href="/contact">Contact</a></li>
     </ul>
   </nav>
   <div class="mn-actions">

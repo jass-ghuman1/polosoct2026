@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import business from '../../data/business.json';
+import { breadcrumbJsonLd } from '../../lib/menu';
+import { formatPostDate, getListedPosts, isoDate, isPublished } from '../../lib/blog';
+
+const posts = await getListedPosts();
+const published = posts.filter(isPublished);
+const description = "Seasonal menus, cocktails and what's on at Polos Social Lounge in Sherwood Park.";
+const jsonLd = [
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${business.url}/` },
+    { name: 'Blog', url: `${business.url}/blog` },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'Polos Social Lounge Blog',
+    description,
+    url: `${business.url}/blog`,
+    inLanguage: 'en-CA',
+    publisher: { '@type': 'Organization', name: business.name, url: business.url },
+    blogPost: published.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.description,
+      datePublished: isoDate(post.data.date),
+      url: `${business.url}/blog/${post.id}`,
+    })),
+  },
+];
+---
+<Base title="Blog | Polos Social Lounge, Sherwood Park" description={description} jsonLd={jsonLd}>
+  <header class="page-hero container">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Blog</li></ol></nav>
+    <p class="eyebrow">Polos · Sherwood Park</p>
+    <h1 class="h1">Blog</h1>
+    <p class="lede">Seasonal menus, cocktails and notes from the lounge.</p>
+  </header>
+
+  <section class="container blog-index" aria-label="Posts">
+    {posts.length === 0 ? (
+      <p class="empty">New stories are on the way.</p>
+    ) : (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <article class="post-card">
+              <p class="eyebrow">
+                <time datetime={isoDate(post.data.date)}>{formatPostDate(post.data.date)}</time>
+                {post.data.draft && <span class="draft-flag">Draft</span>}
+              </p>
+              <h2 class="post-title"><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
+              <p>{post.data.description}</p>
+              <a class="text-link" href={`/blog/${post.id}`}>Read <span class="arrow" aria-hidden="true">→</span></a>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+
+<style>
+  .blog-index { padding-bottom: var(--s-9); }
+  .post-list {
+    width: min(100%, 46rem);
+    margin-inline: auto;
+    display: grid;
+    gap: var(--s-7);
+  }
+  .post-card {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    text-align: left;
+    border-top: 1px solid var(--gold);
+    padding-top: var(--s-5);
+  }
+  .post-title { font-size: var(--fs-h3); }
+  .post-title a { text-decoration: none; }
+  .post-title a:hover { text-decoration: underline; text-underline-offset: 0.12em; }
+  .draft-flag {
+    margin-left: var(--s-3);
+    color: var(--bronze);
+  }
+  .empty { text-align: center; }
+</style>

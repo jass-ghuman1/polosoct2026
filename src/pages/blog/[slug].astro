@@ -1,0 +1,167 @@
+---
+import { render } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import business from '../../data/business.json';
+import { breadcrumbJsonLd } from '../../lib/menu';
+import { assertSlug, documentTitle, formatPostDate, getListedPosts, isoDate } from '../../lib/blog';
+
+function imageOf(value: unknown): ImageMetadata | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  if (!('src' in value) || !('width' in value) || !('height' in value) || !('format' in value)) return undefined;
+  return value as ImageMetadata;
+}
+
+export async function getStaticPaths() {
+  const posts = await getListedPosts();
+  return posts.map((post) => {
+    assertSlug(post.id);
+    return { params: { slug: post.id } };
+  });
+}
+
+const { slug } = Astro.params;
+const posts = await getListedPosts();
+const post = posts.find((entry) => entry.id === slug);
+if (!post) throw new Error(`Unknown blog post: ${slug}`);
+
+const { Content } = await render(post);
+const published = isoDate(post.data.date);
+const pageTitle = documentTitle(post);
+const url = `${business.url}/blog/${post.id}`;
+const hero = imageOf(post.data.heroImage);
+if (post.data.heroImage && !hero) {
+  throw new Error(`heroImage on "${post.id}" did not resolve. Put the file next to the post, for example ./hero.jpg, and set heroAlt.`);
+}
+const image = hero?.src ?? '/assets/v1/social-share.png';
+const jsonLd = [
+  breadcrumbJsonLd([
+    { name: 'Home', url: `${business.url}/` },
+    { name: 'Blog', url: `${business.url}/blog` },
+    { name: post.data.title, url },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: published,
+    dateModified: published,
+    inLanguage: 'en-CA',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    url,
+    image: new URL(image, business.url).href,
+    author: { '@type': 'Organization', name: business.name, url: business.url },
+    publisher: {
+      '@type': 'Organization',
+      name: business.name,
+      url: business.url,
+      logo: { '@type': 'ImageObject', url: `${business.url}/assets/v1/social-share.png` },
+    },
+    isPartOf: { '@type': 'Blog', name: 'Polos Social Lounge Blog', url: `${business.url}/blog` },
+  },
+];
+---
+<Base title={pageTitle} description={post.data.description} image={hero?.src} ogType="article" jsonLd={jsonLd}>
+  <meta slot="head" property="article:published_time" content={published} />
+  <header class="page-hero blog-hero container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li aria-current="page">{post.data.title}</li>
+      </ol>
+    </nav>
+    <p class="eyebrow">
+      <time datetime={published}>{formatPostDate(post.data.date)}</time>
+      {post.data.draft && <span class="draft-flag">Draft</span>}
+    </p>
+    <h1 class="h1">{post.data.title}</h1>
+  </header>
+
+  {hero && (
+    <figure class="frame post-hero" data-reveal="mask">
+      <Photo src={hero} alt={post.data.heroAlt ?? post.data.title} sizes="(min-width: 900px) 52rem, 92vw" priority />
+    </figure>
+  )}
+
+  <article class="post">
+    <Content />
+  </article>
+  <p class="post-back"><a class="text-link" href="/blog">All posts <span class="arrow" aria-hidden="true">→</span></a></p>
+</Base>
+
+<style>
+  .page-hero.blog-hero .h1 { font-size: var(--fs-h1); max-width: 18em; }
+  .blog-hero .crumbs ol { flex-wrap: wrap; justify-content: center; max-width: 40rem; }
+  .draft-flag { margin-left: var(--s-3); }
+  .post-hero {
+    width: min(100% - 2 * max(1rem, var(--gutter)), 52rem);
+    margin: 0 auto var(--s-7);
+    aspect-ratio: 3 / 2;
+  }
+  .post {
+    width: min(100% - 2 * max(1rem, var(--gutter)), var(--reading));
+    margin-inline: auto;
+  }
+  .post :global(p:first-of-type) {
+    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
+    line-height: 1.5;
+  }
+  .post :global(p + p),
+  .post :global(ul),
+  .post :global(ol) { margin-top: var(--s-4); }
+  .post :global(h2) {
+    font-size: var(--fs-h3);
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--gold);
+  }
+  .post :global(h2 + p) { margin-top: var(--s-3); }
+  .post :global(h3) { font-size: var(--fs-h3); margin-top: var(--s-5); }
+  .post :global(a) {
+    color: var(--bronze);
+    text-underline-offset: 0.18em;
+  }
+  .post :global(a:hover) { color: var(--charcoal); }
+  .post :global(ul) { display: grid; gap: var(--s-3); }
+  .post :global(ul li) { position: relative; padding-left: 1.15em; }
+  .post :global(ul li)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--bronze);
+  }
+  .post :global(ol) {
+    list-style: decimal;
+    padding-left: 1.25em;
+    display: grid;
+    gap: var(--s-3);
+  }
+  .post :global(ol li)::marker {
+    color: var(--bronze);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+  .post :global(blockquote) {
+    margin-top: var(--s-5);
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--gold);
+    font-style: italic;
+  }
+  .post :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--gold);
+    margin-block: var(--s-6);
+  }
+  .post :global(img) { width: 100%; height: auto; margin-top: var(--s-4); }
+  .post-back {
+    width: min(100% - 2 * max(1rem, var(--gutter)), var(--reading));
+    margin: var(--s-7) auto var(--s-9);
+  }
+</style>
