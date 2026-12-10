@@ -38,3 +38,20 @@
   from = "/banquet"
   to = "/private-events"
   status = 301
+
+# Old Wix menu URLs. The CDN matches a path with or without a trailing slash,
+# so /menus also covers /menus/. A separate slash rule would loop.
+[[redirects]]
+  from = "/menus"
+  to = "/menu"
+  status = 301
+
+[[redirects]]
+  from = "/web-menu-sani"
+  to = "/menu"
+  status = 301
+
+[[redirects]]
+  from = "/qr-menpage-drinks-desserts-pdf"
+  to = "/menu"
+  status = 301
