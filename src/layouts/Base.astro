@@ -12,8 +12,9 @@ interface Props {
   description: string;
   image?: string;
   jsonLd?: Record<string, unknown>[];
+  ogType?: 'website' | 'article';
 }
-const { title, description, image = '/assets/v1/social-share.png', jsonLd = [] } = Astro.props;
+const { title, description, image = '/assets/v1/social-share.png', jsonLd = [], ogType = 'website' } = Astro.props;
 const site = Astro.site ?? new URL(business.url);
 // build.format 'file' makes pathname end in .html; canonical URLs stay clean (/about, /)
 const cleanPath = Astro.url.pathname.replace(/(^|\/)index\.html$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1') || '/';
@@ -35,7 +36,7 @@ const gtm = (business.analytics as any).gtm;
     <link rel="icon" href="/assets/v1/favicon-32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/assets/v1/apple-touch-icon.png" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={business.name} />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:title" content={title} />

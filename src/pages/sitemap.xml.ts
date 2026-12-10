@@ -1,6 +1,7 @@
 // sitemap.xml at the same URL as the old site. Lists every public page with a "last updated" date,
 // taken from the last git commit that touched that page or the data it shows (falls back to build date).
 import { execSync } from 'node:child_process';
+import { getPublishedPosts } from '../lib/blog';
 
 const shared = ['src/layouts/Base.astro', 'src/data/business.json'];
 const menu = ['src/layouts/MenuLayout.astro', 'src/components/menu'];
@@ -29,8 +30,16 @@ function lastmod(files: string[]): string {
 }
 
 export async function GET() {
+  const posts = await getPublishedPosts();
+  const blogRoutes: [string, string[]][] = [
+    ['/blog', ['src/pages/blog/index.astro', 'src/pages/blog/[slug].astro', 'src/content.config.ts', 'src/content/blog']],
+    ...posts.map((post): [string, string[]] => [
+      `/blog/${post.id}`,
+      [post.filePath ?? `src/content/blog/${post.id}.md`],
+    ]),
+  ];
   const base = 'https://poloslounge.com';
-  const urls = routes.map(([r, files]) => `  <url><loc>${base}${r}</loc><lastmod>${lastmod(files)}</lastmod></url>`).join('\n');
+  const urls = [...routes, ...blogRoutes].map(([r, files]) => `  <url><loc>${base}${r}</loc><lastmod>${lastmod(files)}</lastmod></url>`).join('\n');
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
   return new Response(body, { headers: { 'Content-Type': 'application/xml' } });
 }
