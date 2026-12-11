@@ -43,7 +43,7 @@ Four drinks, four different moods: creamy and spiced, sweet and bubbly, coffee-f
 
 Polos Social Lounge is at #150 – 950 Emerald Drive, Sherwood Park, near Emerald Hills Shopping Centre, and we welcome guests from across Strathcona County and East Edmonton.
 
-- **Hours:** Sunday – Thursday 11 AM – 10 PM · Friday – Saturday 11 AM – 11 PM. Please call for holiday hours.
+- **Hours:** Sunday – Thursday 11 AM – 10 PM · Friday – Saturday 11 AM – 11 PM. Holiday hours: closed December 24 and December 25, open December 26 from 5 PM to 10 PM and January 1 from 4 PM to 10 PM. All other days, including December 31, keep regular hours. See [Contact](/contact).
 - **Phone:** [780-570-1550](tel:+17805701550)
 - **Reserve a table:** [Toast reservations](https://tables.toasttab.com/restaurants/54175e67-2287-4fa3-85fb-5f15d2dd9630/findTime)
 - **See the regular drink menu:** [/menu/drinks](/menu/drinks)

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Photo from '../components/Photo.astro';
+import HolidayHours from '../components/HolidayHours.astro';
 import business from '../data/business.json';
 import food from '../data/menu-food.json';
 import drinks from '../data/menu-drinks.json';
@@ -44,7 +45,7 @@ const sips = hhPick(hhSips, ['hh-house-draft', 'hh-cocktails', 'hh-house-wine'])
 const hhPrice = (i: any) => i.prices ? `${i.prices['6oz']} / ${i.prices['9oz']}` : i.deal_text ?? price(i.price);
 
 
-const todayCfg = JSON.stringify({ tz: b.timezone, hours: b.hours.weekly, hh: b.happyHour.windows });
+const todayCfg = JSON.stringify({ tz: b.timezone, hours: b.hours.weekly, hh: b.happyHour.windows, holidays: b.hours.holidays.days });
 
 const jsonLd = [{
   '@context': 'https://schema.org',
@@ -59,6 +60,13 @@ const jsonLd = [{
   servesCuisine: ['Canadian', 'American', 'Bar Food', 'Brunch'],
   address: { '@type': 'PostalAddress', streetAddress: `${b.address.unit} - ${b.address.street}`, addressLocality: b.address.city, addressRegion: b.address.region, postalCode: b.address.postalCode, addressCountry: b.address.country },
   openingHoursSpecification: b.hours.weekly.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
+  specialOpeningHoursSpecification: b.hours.holidays.days.map((day) => ({
+    '@type': 'OpeningHoursSpecification',
+    opens: day.closed ? '00:00' : day.opens,
+    closes: day.closed ? '00:00' : day.closes,
+    validFrom: day.date,
+    validThrough: day.date,
+  })),
   hasMenu: `${b.url}/menu`,
   acceptsReservations: b.links.reserve,
   hasMap: b.links.googleProfile,
@@ -81,7 +89,7 @@ const jsonLd = [{
         <p class="hero-place eyebrow">Sherwood Park</p>
         <p class="hero-line">{b.tagline}</p>
         <p class="holiday-greeting-2026" hidden>
-          <span aria-hidden="true">✦</span> Season’s greetings from Polo’s <span aria-hidden="true">✦</span>
+          <span aria-hidden="true">✦</span> Season’s greetings from Polos <span aria-hidden="true">✦</span>
         </p>
         <script is:inline>
           (() => {
@@ -102,6 +110,7 @@ const jsonLd = [{
           <a class="btn btn--secondary" href={b.links.reserve} data-track="reserve_click" data-track-location="hero">Reserve a Table</a>
           <a class="btn btn--secondary" href={b.links.order} data-track="order_click" data-track-location="hero">Order Online</a>
         </div>
+        <HolidayHours variant="feature" />
       </div>
       <div class="hero-media">
         <div class="frame hero-main"><Photo src={pinkMartini} priority alt="A pink cocktail on a wooden table in the sunlit POLOS dining room" sizes="(min-width: 960px) 34vw, 86vw" /></div>
@@ -274,6 +283,7 @@ const jsonLd = [{
           {b.hours.weekly.map((h) => (<div><dt>{h.label}</dt><dd>{h.text}</dd></div>))}
         </dl>
         <p class="muted">{b.hours.note}</p>
+        <HolidayHours />
         <p class="muted hotel">{b.hotelNote}</p>
         <div class="btn-row">
           <a class="btn btn--primary" href={b.links.directions} data-track="directions_click" data-track-location="home_visit">Get Directions</a>
@@ -345,6 +355,10 @@ const jsonLd = [{
   .hero-grid { display: grid; gap: var(--s-8); align-items: center; }
   @media (min-width: 960px) { .hero-grid { grid-template-columns: 1.15fr 0.85fr; min-height: calc(100svh - 12rem); } }
   .hero-copy { display: grid; justify-items: start; }
+  @media (max-width: 959px) {
+    .hero-cta { order: 2; }
+    .hero-copy > :global(.holiday-hours) { order: 1; }
+  }
   .hero-mark { color: var(--bronze); width: min(100%, 34rem); }
   .hero-lockup { display: flex; align-items: center; gap: var(--s-3); width: min(100%, 34rem); margin-top: var(--s-5);
     font-family: var(--font-sans); font-weight: 300; font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem); letter-spacing: 0.32em; text-transform: uppercase; color: var(--bronze); }
