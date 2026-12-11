@@ -46,7 +46,19 @@
       }
     ],
     "note": "Please call for holiday hours.",
-    "_confirmed": "Owner confirmed 25 Oct 2026"
+    "_confirmed": "Owner confirmed 25 Oct 2026",
+    "holidays": {
+      "_note": "Posted winter 2026–27 hours. Weekly hours above are unchanged. The notice stays through hideAfter and hides the next day in America/Edmonton.",
+      "title": "Holiday Hours",
+      "hideAfter": "2027-01-01",
+      "footnote": "All other days, including December 31, keep regular hours.",
+      "days": [
+        { "date": "2026-12-24", "label": "December 24", "closed": true, "text": "Closed" },
+        { "date": "2026-12-25", "label": "December 25", "closed": true, "text": "Closed" },
+        { "date": "2026-12-26", "label": "December 26", "opens": "17:00", "closes": "22:00", "text": "5 PM – 10 PM" },
+        { "date": "2027-01-01", "label": "January 1", "opens": "16:00", "closes": "22:00", "text": "4 PM – 10 PM" }
+      ]
+    }
   },
   "happyHour": {
     "windows": [

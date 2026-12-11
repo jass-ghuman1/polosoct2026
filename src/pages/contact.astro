@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import HolidayHours from '../components/HolidayHours.astro';
 import business from '../data/business.json';
 import { breadcrumbJsonLd } from '../lib/menu';
 const b = business;
@@ -26,6 +27,7 @@ const jsonLd = [breadcrumbJsonLd([{ name: 'Home', url: `${b.url}/` }, { name: 'C
         <h2 class="section-title">Opening Hours</h2>
         <dl class="hours">{b.hours.weekly.map((h) => (<div><dt>{h.label}</dt><dd>{h.text}</dd></div>))}</dl>
         <p class="muted">{b.hours.note}</p>
+        <HolidayHours />
       </article>
       <article>
         <h2 class="section-title">Happy Hour</h2>

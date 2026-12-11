@@ -1,5 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
+import HolidayHours from './HolidayHours.astro';
 import business from '../data/business.json';
 const year = new Date().getFullYear();
 const b = business;
@@ -26,6 +27,7 @@ const b = business;
           {b.hours.weekly.map((h) => (<><dt>{h.label}</dt><dd>{h.text}</dd></>))}
         </dl>
         <p class="muted small">{b.hours.note}</p>
+        <HolidayHours />
       </div>
       <nav aria-label="Footer">
         <h2 class="f-h">Explore</h2>

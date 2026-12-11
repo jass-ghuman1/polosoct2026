@@ -71,16 +71,32 @@ type Win = { days: string[]; start: string; end: string };
 const today = document.querySelector<HTMLElement>('[data-today]');
 if (today) {
   try {
-    const cfg = JSON.parse(today.dataset.today!) as { tz: string; hours: { days: string[]; opens: string; closes: string; text: string }[]; hh: Win[] };
+    const cfg = JSON.parse(today.dataset.today!) as {
+      tz: string;
+      hours: { days: string[]; opens: string; closes: string; text: string }[];
+      hh: Win[];
+      holidays?: { date: string; closed?: boolean; opens?: string; closes?: string; text: string }[];
+    };
     const now = new Date();
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz, weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: cfg.tz, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
       .formatToParts(now).map((p) => [p.type, p.value]));
     const day = parts.weekday as string;
+    const ymd = `${parts.year}-${parts.month}-${parts.day}`;
     const mins = Number(parts.hour) * 60 + Number(parts.minute);
     const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
     const fmt = (t: string) => { const [h, m] = t.split(':').map(Number); const hh = ((h + 11) % 12) + 1; return `${hh}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
-    const hours = cfg.hours.find((h) => h.days.includes(day));
-    if (hours) {
+    const special = cfg.holidays?.find((h) => h.date === ymd);
+    const status = today.querySelector<HTMLElement>('[data-today-status]')!;
+    const detail = today.querySelector<HTMLElement>('[data-today-detail]')!;
+    if (special?.closed) {
+      status.textContent = 'Closed today';
+      detail.textContent = 'Holiday hours';
+    }
+    const weekly = cfg.hours.find((h) => h.days.includes(day));
+    const hours = !special?.closed && special?.opens && special?.closes && weekly
+      ? { ...weekly, opens: special.opens, closes: special.closes, text: special.text }
+      : weekly;
+    if (!special?.closed && hours) {
       const open = toMin(hours.opens), close = toMin(hours.closes);
       const isOpen = mins >= open && mins < close;
       const hh = cfg.hh.filter((w) => w.days.includes(day)).map((w) => ({
@@ -88,8 +104,6 @@ if (today) {
       }));
       const live = isOpen && hh.find((x) => mins >= x.s && mins < x.e);
       const next = hh.find((x) => mins < x.s);
-      const status = today.querySelector<HTMLElement>('[data-today-status]')!;
-      const detail = today.querySelector<HTMLElement>('[data-today-detail]')!;
       if (live) {
         status.textContent = 'Happy Hour is on';
         detail.textContent = live.w.end === 'close' ? 'until close tonight' : `until ${fmt(live.w.end)}`;
