@@ -46,11 +46,15 @@ const hhPrice = (i: any) => i.prices ? `${i.prices['6oz']} / ${i.prices['9oz']}`
 
 const todayCfg = JSON.stringify({ tz: b.timezone, hours: b.hours.weekly, hh: b.happyHour.windows });
 
+const menuUrl = `${b.url}/menu`;
 const jsonLd = [{
   '@context': 'https://schema.org',
-  '@type': 'Restaurant',
+  '@type': ['Restaurant', 'BarOrPub'],
   '@id': `${b.url}/#restaurant`,
   name: b.name,
+  alternateName: b.alternateName,
+  description: b.description,
+  slogan: b.tagline,
   url: `${b.url}/`,
   telephone: b.phone.tel,
   image: `${b.url}/assets/v1/social-share.png`,
@@ -59,16 +63,18 @@ const jsonLd = [{
   servesCuisine: ['Canadian', 'American', 'Bar Food', 'Brunch'],
   address: { '@type': 'PostalAddress', streetAddress: `${b.address.unit} - ${b.address.street}`, addressLocality: b.address.city, addressRegion: b.address.region, postalCode: b.address.postalCode, addressCountry: b.address.country },
   openingHoursSpecification: b.hours.weekly.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
-  hasMenu: `${b.url}/menu`,
+  hasMenu: menuUrl,
+  menu: menuUrl,
   acceptsReservations: b.links.reserve,
   hasMap: b.links.googleProfile,
+  areaServed: b.areaServed.map((name) => ({ '@type': 'Place', name })),
   potentialAction: { '@type': 'ReserveAction', target: b.links.reserve },
   sameAs: [b.links.facebook, b.links.instagram, b.links.x],
 }];
 ---
 <Base
   title="Polos Social Lounge | Emerald Hills, Sherwood Park"
-  description="Polos Social Lounge is a restaurant and lounge in Emerald Hills, Sherwood Park. Lunch, dinner, weekend brunch, cocktails and Happy Hour on Emerald Drive."
+  description={b.description}
   jsonLd={jsonLd}
 >
   <!-- 1 · HERO (day) -->
