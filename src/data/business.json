@@ -1,8 +1,12 @@
 {
-  "_note": "Single source of truth for name, address, phone, hours and external links. Edit here; the header, footer, Visit section, 'Today at POLOS' line and structured data all read from this file.",
+  "_note": "Single source of truth for name, address, phone, hours, the homepage description and external links. Edit here; the header, footer, Visit section, 'Today at POLOS' line and structured data all read from this file.",
   "name": "Polos Social Lounge",
   "shortName": "POLOS",
+  "alternateName": ["Polo's", "POLOS"],
   "tagline": "Sherwood Park's place to meet up.",
+  "description": "Polos Social Lounge is a restaurant and lounge in Emerald Hills, Sherwood Park. Lunch, dinner, weekend brunch, cocktails and Happy Hour on Emerald Drive.",
+  "areaServed": ["Sherwood Park", "Strathcona County", "East Edmonton"],
+  "_crawl_note": "alternateName is search metadata only. Visible spelling stays Polos. Polo's is the seasonal homepage greeting; POLOS is the wordmark. description is the homepage meta description. areaServed is taken from the homepage: Sherwood Park, and the line 'Join us from across Strathcona County and East Edmonton.' Do not add coordinates, star ratings, holiday hours, or profile URLs that are not linked on the site.",
   "url": "https://poloslounge.com",
   "phone": {
     "display": "780-570-1550",
