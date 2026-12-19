@@ -1,5 +1,5 @@
 {
-  "_note": "Single source of truth for name, address, phone, hours, the homepage description and external links. Edit here; the header, footer, Visit section, 'Today at POLOS' line and structured data all read from this file.",
+  "_note": "Single source of truth for name, address, phone, email, hours, the homepage description and external links. Edit here; the header, footer, Visit section, 'Today at POLOS' line and structured data all read from this file.",
   "name": "Polos Social Lounge",
   "shortName": "POLOS",
   "alternateName": ["Polo's", "POLOS"],
@@ -12,6 +12,7 @@
     "display": "780-570-1550",
     "tel": "+17805701550"
   },
+  "email": "contact@poloslounge.com",
   "address": {
     "unit": "#150",
     "street": "950 Emerald Drive",
@@ -133,7 +134,7 @@
     "ga4": "G-9T3EQWCEN8",
     "gtm": null,
     "ga4ViaGtm": false,
-    "metaPixel": null,
+    "metaPixel": "2785903868529801",
     "googleAds": {
       "id": null,
       "signupLabel": null,

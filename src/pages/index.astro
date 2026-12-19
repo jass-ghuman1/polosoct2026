@@ -57,6 +57,7 @@ const jsonLd = [{
   slogan: b.tagline,
   url: `${b.url}/`,
   telephone: b.phone.tel,
+  email: b.email,
   image: `${b.url}/assets/v1/social-share.png`,
   logo: `${b.url}/assets/v1/logo.svg`,
   priceRange: '$$',
@@ -69,7 +70,7 @@ const jsonLd = [{
   hasMap: b.links.googleProfile,
   areaServed: b.areaServed.map((name) => ({ '@type': 'Place', name })),
   potentialAction: { '@type': 'ReserveAction', target: b.links.reserve },
-  sameAs: [b.links.facebook, b.links.instagram, b.links.x],
+  sameAs: [b.links.facebook, b.links.instagram, b.links.x, b.links.googleProfile],
 }];
 ---
 <Base
