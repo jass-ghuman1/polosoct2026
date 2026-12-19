@@ -138,9 +138,10 @@ if (!restaurant) {
   same('url', restaurant.url, `${site}/`);
   same('@id', restaurant['@id'], `${site}/#restaurant`);
   same('telephone', restaurant.telephone, biz.phone.tel);
+  same('email', restaurant.email, biz.email);
   same('menu', restaurant.menu, `${site}/menu`);
   same('hasMenu', restaurant.hasMenu, `${site}/menu`);
-  same('sameAs', restaurant.sameAs, [biz.links.facebook, biz.links.instagram, biz.links.x]);
+  same('sameAs', restaurant.sameAs, [biz.links.facebook, biz.links.instagram, biz.links.x, biz.links.googleProfile]);
   same('hasMap', restaurant.hasMap, biz.links.googleProfile);
   same('areaServed', restaurant.areaServed, biz.areaServed.map((name) => ({ '@type': 'Place', name })));
   same('address', restaurant.address, {
@@ -193,6 +194,20 @@ function walkHtml(dir, acc = []) {
   return acc;
 }
 
+function metaContent(html, attr, name) {
+  const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
+  for (const tag of tags) {
+    const named = tag.match(new RegExp(`\\b${attr}="([^"]*)"`));
+    const content = tag.match(/\bcontent="([^"]*)"/);
+    if (named && content && named[1] === name) return content[1];
+  }
+  return null;
+}
+
+const shareImage = `${site}/assets/v1/social-share.png`;
+const pixelId = biz.analytics.metaPixel;
+const domainVerification = 'srnwy1yrd1h9y1inep7ipun0vlywrs';
+
 for (const file of walkHtml(join(root, 'dist'))) {
   const html = readFileSync(file, 'utf8');
   const rel = relative(root, file);
@@ -204,6 +219,53 @@ for (const file of walkHtml(join(root, 'dist'))) {
       fail(`${rel} has invalid JSON-LD: ${error.message}`);
     }
   }
+
+  // The banquet invoice is a staff tool with its own document. It is not the public site.
+  if (rel !== 'dist/banquet-invoice.html') {
+    if (metaContent(html, 'name', 'facebook-domain-verification') !== domainVerification) {
+      fail(`${rel} is missing the Meta domain verification tag`);
+    }
+    const title = html.match(/<title>([^<]*)<\/title>/);
+    const description = metaContent(html, 'name', 'description');
+    if (!title || metaContent(html, 'name', 'twitter:title') !== title[1]) {
+      fail(`${rel} twitter:title does not match the document title`);
+    }
+    if (!description || metaContent(html, 'name', 'twitter:description') !== description) {
+      fail(`${rel} twitter:description does not match the meta description`);
+    }
+    if (metaContent(html, 'name', 'twitter:card') !== 'summary_large_image') {
+      fail(`${rel} twitter:card is not summary_large_image`);
+    }
+    const ogImage = metaContent(html, 'property', 'og:image');
+    if (!ogImage || metaContent(html, 'name', 'twitter:image') !== ogImage) {
+      fail(`${rel} twitter:image does not match og:image`);
+    }
+    if (ogImage === shareImage) {
+      if (metaContent(html, 'property', 'og:image:width') !== '1200') fail(`${rel} og:image:width is not 1200`);
+      if (metaContent(html, 'property', 'og:image:height') !== '630') fail(`${rel} og:image:height is not 630`);
+    }
+
+    const loadsPixel = html.includes('fbevents.js') || (pixelId && html.includes(String(pixelId)));
+    if (builtAsProd && pixelId) {
+      if (!html.includes(String(pixelId)) || !html.includes('fbevents.js') || !html.includes("fbq('init'")) {
+        fail(`${rel} does not load the Meta Pixel configured for this production build`);
+      }
+    } else if (loadsPixel) {
+      fail(`${rel} loads the Meta Pixel when that tag should stay off`);
+    }
+  }
+
+  for (const link of html.matchAll(/<a\b[^>]*>/gi)) {
+    const tag = link[0];
+    if (!/\bhref="tel:[^"]+"/.test(tag)) continue;
+    if (!tag.includes('data-track="phone_click"')) fail(`${rel} has an untracked phone link: ${tag}`);
+  }
+}
+
+const christmas = read('dist/blog/christmas-cheer-cocktails-sherwood-park.html');
+const christmasPhone = '<a href="tel:+17805701550" data-track="phone_click" data-track-location="blog">780-570-1550</a>';
+if (!christmas.includes(christmasPhone)) {
+  fail('Christmas blog post phone link is missing data-track="phone_click"');
 }
 
 const xml = read('dist/sitemap.xml');
@@ -279,5 +341,6 @@ if (errors) {
 const dates = urls.map((url) => url.lastmod).sort();
 console.log(`✓ robots.txt (${builtAsProd ? 'production' : 'non-production'} build; both policies checked)`);
 console.log(`✓ llms.txt (${llms.length} characters, from site content)`);
-console.log('✓ homepage JSON-LD (Restaurant + BarOrPub, no ratings or coordinates)');
+console.log('✓ homepage JSON-LD (Restaurant + BarOrPub, email, Google profile, no ratings or coordinates)');
+console.log(`✓ share tags, domain verification, phone tracking (${builtAsProd ? 'Meta Pixel on' : 'Meta Pixel off'})`);
 console.log(`✓ sitemap.xml (${urls.length} urls, lastmod ${dates[0]} to ${dates[dates.length - 1]})`);
