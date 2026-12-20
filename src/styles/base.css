@@ -161,3 +161,6 @@ em, .accent { font-style: italic; }
 .crumbs a { text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
 .section-title { font-family: var(--font-sans); font-weight: 600; font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem); letter-spacing: 0.3em; text-transform: uppercase; }
+
+/* Leave room for the fixed header and mobile controls when navigating by keyboard. */
+html { scroll-padding-block-start: 5rem; scroll-padding-block-end: 5rem; }
