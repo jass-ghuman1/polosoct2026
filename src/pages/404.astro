@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Page not found | Polos Social Lounge"
+  description="That URL is not a page on poloslounge.com. Use the sitemap, llms.txt, or the homepage to find Polos Social Lounge in Sherwood Park."
+>
+  <section class="container not-found">
+    <p class="eyebrow">404</p>
+    <h1 class="h1">Page not found</h1>
+    <p class="lede">That URL is not a page on poloslounge.com. The restaurant site is still here.</p>
+    <ul>
+      <li><a href="/">Homepage</a></li>
+      <li><a href="/menu">Menu</a></li>
+      <li><a href="/contact">Contact and hours</a></li>
+      <li><a href="/sitemap.xml">Sitemap</a></li>
+      <li><a href="/llms.txt">llms.txt</a></li>
+    </ul>
+  </section>
+</Base>
+<style>
+  .not-found { padding-top: clamp(7rem, 5rem + 5vw, 10rem); padding-bottom: var(--section-pad); display: grid; gap: var(--s-4); justify-items: start; max-width: 40rem; }
+  .not-found ul { display: grid; gap: var(--s-2); }
+</style>

@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import business from '../data/business.json';
 import { breadcrumbJsonLd } from '../lib/menu';
+import { restaurantJsonLd } from '../lib/restaurant';
 const b = business;
-const jsonLd = [breadcrumbJsonLd([{ name: 'Home', url: `${b.url}/` }, { name: 'Contact', url: `${b.url}/contact` }])];
+const jsonLd = [restaurantJsonLd(), breadcrumbJsonLd([{ name: 'Home', url: `${b.url}/` }, { name: 'Contact', url: `${b.url}/contact` }])];
 ---
 <Base title="Contact & Hours | Polos Social Lounge, Sherwood Park" description="Find Polos Social Lounge at #150 – 950 Emerald Drive, Sherwood Park. Call 780-570-1550, see opening hours, get directions or book a table." jsonLd={jsonLd}>
   <header class="page-hero container">

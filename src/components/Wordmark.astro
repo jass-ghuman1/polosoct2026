@@ -1,14 +1,33 @@
 ---
-// The POLOS wordmark, traced from the supplied logo file (src/assets/brand). Inherits colour via currentColor.
-import wordmark from '../assets/brand/polos-wordmark.svg?raw';
-import lockup from '../assets/brand/polos-lockup.svg?raw';
+// The POLOS wordmark, traced from the supplied logo file (src/assets/brand).
+// Served as an external SVG mask so the mark still inherits currentColor
+// without inlining tens of kilobytes of path data into every HTML page.
 interface Props { variant?: 'wordmark' | 'lockup'; class?: string; label?: string; decorative?: boolean }
 const { variant = 'wordmark', class: cls = '', label = 'POLOS', decorative = false } = Astro.props;
-let svg = variant === 'lockup' ? lockup : wordmark;
-svg = svg.replace(/role="img" aria-label="[^"]*"/, decorative ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${label}"`);
+const src = variant === 'lockup' ? '/assets/v1/polos-lockup.svg' : '/assets/v1/polos-wordmark.svg';
+const ratio = variant === 'lockup' ? '2282 / 1291' : '2282 / 799';
+const lockupLabel = variant === 'lockup' ? 'POLOS Social Lounge' : label;
 ---
-<span class={`wordmark ${cls}`} set:html={svg} />
+<span
+  class={`wordmark wordmark--${variant} ${cls}`}
+  style={`--wordmark: url("${src}"); --ratio: ${ratio}`}
+  role={decorative ? undefined : 'img'}
+  aria-hidden={decorative ? 'true' : undefined}
+  aria-label={decorative ? undefined : lockupLabel}
+></span>
 <style>
-  .wordmark { display: block; line-height: 0; }
-  .wordmark :global(svg) { width: 100%; height: auto; }
+  .wordmark {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    background-color: currentColor;
+    -webkit-mask-image: var(--wordmark);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+    mask-image: var(--wordmark);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+  }
 </style>

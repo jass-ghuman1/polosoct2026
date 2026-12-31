@@ -4,6 +4,7 @@ import Photo from '../../components/Photo.astro';
 import business from '../../data/business.json';
 import food from '../../data/menu-food.json';
 import { breadcrumbJsonLd } from '../../lib/menu';
+import { restaurantJsonLd } from '../../lib/restaurant';
 import steak from '../../assets/photos/steak-yam-fries.jpg';
 import espresso from '../../assets/photos/espresso-martini.jpg';
 import wings from '../../assets/photos/wings.jpg';
@@ -15,7 +16,7 @@ const cards = [
   { href: '/happy-hour', title: 'Happy Hour', line: b.happyHour.lines.map((l) => `${l.label} ${l.text}`).join(' · '), img: wings, alt: 'Chicken wings with carrot and celery sticks', track: 'happy_hour' },
   { href: '/menu/brunch', title: 'Weekend Brunch', line: b.brunch.text, img: daylight, alt: 'A cocktail in the sunlit POLOS dining room', track: 'brunch' },
 ];
-const jsonLd = [breadcrumbJsonLd([{ name: 'Home', url: `${b.url}/` }, { name: 'Menu', url: `${b.url}/menu` }])];
+const jsonLd = [restaurantJsonLd(), breadcrumbJsonLd([{ name: 'Home', url: `${b.url}/` }, { name: 'Menu', url: `${b.url}/menu` }])];
 ---
 <Base title="Menu | Polos Social Lounge, Sherwood Park" description="Browse the Polos Social Lounge menus: food, drinks, Happy Hour and weekend brunch at our restaurant on Emerald Drive in Sherwood Park." jsonLd={jsonLd}>
   <section class="menu-hub container" aria-labelledby="menu-h">
