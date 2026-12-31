@@ -36,6 +36,7 @@ const gtm = (business.analytics as any).gtm;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="text/markdown" href={cleanPath === '/' ? '/index.md' : `${cleanPath}.md`} />
     <meta name="robots" content={isProd ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'} />
     <meta name="facebook-domain-verification" content="srnwy1yrd1h9y1inep7ipun0vlywrs" />
     <meta name="business-profile-verification" content="bE6eRMlhNYuDmQ00VHmojiVO2ODnpP_QLpmHxYsw0ls" />

@@ -91,6 +91,7 @@ const requiredBits = [
   `${site}/about`,
   `${site}/gallery`,
   `${site}/blog`,
+  `${site}/privacy`,
   biz.links.reserve,
   biz.links.order,
   biz.links.directions,
@@ -185,6 +186,49 @@ if (!restaurant) {
   if (!meta || meta[1] !== biz.description) fail('homepage meta description does not match business.json');
 }
 
+function jsonLdBlocks(html, label) {
+  try {
+    return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+  } catch (error) {
+    fail(`${label} JSON-LD did not parse: ${error.message}`);
+    return [];
+  }
+}
+
+function restaurantOn(html, label) {
+  const blocks = jsonLdBlocks(html, label);
+  const found = blocks.find((block) => {
+    const types = Array.isArray(block['@type']) ? block['@type'] : [block['@type']];
+    return types.includes('Restaurant');
+  });
+  if (!found) {
+    fail(`${label} JSON-LD has no Restaurant`);
+    return;
+  }
+  if (found['@id'] !== `${site}/#restaurant`) {
+    fail(`${label} Restaurant @id: expected ${JSON.stringify(`${site}/#restaurant`)}, got ${JSON.stringify(found['@id'])}`);
+  }
+  if (JSON.stringify(found) !== JSON.stringify(restaurant)) {
+    fail(`${label} Restaurant JSON-LD does not match the homepage entity`);
+  }
+}
+
+if (restaurant) {
+  restaurantOn(read('dist/contact.html'), 'contact');
+  restaurantOn(read('dist/menu.html'), 'menu');
+  for (const page of ['dist/menu/food.html', 'dist/menu/drinks.html', 'dist/menu/brunch.html', 'dist/menu/gluten-free.html', 'dist/menu/kids.html', 'dist/happy-hour.html']) {
+    restaurantOn(read(page), page.replace(/^dist\//, '').replace(/\.html$/, ''));
+  }
+}
+
+const giveaway = read('dist/giveaway.html');
+if (!giveaway.includes('11:59 PM Alberta time (UTC-6)')) {
+  fail('giveaway rules must say entries close at 11:59 PM Alberta time (UTC-6)');
+}
+if (/Mountain|\bMST\b|\bMDT\b|\bMT\b/.test(giveaway) || /Mountain|\bMST\b|\bMDT\b|\bMT\b/.test(llms)) {
+  fail('giveaway rules or llms.txt still use Mountain/MST/MT/MDT wording');
+}
+
 function walkHtml(dir, acc = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
@@ -245,7 +289,7 @@ for (const file of walkHtml(join(root, 'dist'))) {
       if (metaContent(html, 'property', 'og:image:height') !== '630') fail(`${rel} og:image:height is not 630`);
     }
 
-    const loadsPixel = html.includes('fbevents.js') || (pixelId && html.includes(String(pixelId)));
+    const loadsPixel = html.includes('fbevents.js') || html.includes("fbq('init'");
     if (builtAsProd && pixelId) {
       if (!html.includes(String(pixelId)) || !html.includes('fbevents.js') || !html.includes("fbq('init'")) {
         fail(`${rel} does not load the Meta Pixel configured for this production build`);
@@ -289,7 +333,7 @@ function routeFor(rel) {
 }
 
 const pagesDir = join(root, 'src/pages');
-const skipFiles = new Set(['banquet-invoice.astro']);
+const skipFiles = new Set(['banquet-invoice.astro', '404.astro']);
 function walkPages(dir, acc = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);

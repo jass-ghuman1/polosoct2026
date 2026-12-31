@@ -155,7 +155,7 @@
       "REQUIRED_promoter": "Polos Social Lounge, #150 – 950 Emerald Drive, Sherwood Park, AB T8H 0W6.",
       "REQUIRED_eligibility": "Open to residents of Alberta who are 19 years of age or older. Employees of Polos Social Lounge and members of their households are not eligible.",
       "REQUIRED_drawDates": "One winner is drawn at random from all eligible entries within the first week after each quarter ends (January, April, July and October).",
-      "REQUIRED_entryDeadlines": "Entries for each draw close at 11:59 PM Mountain Time on the last day of the quarter (March 31, June 30, September 30 and December 31).",
+      "REQUIRED_entryDeadlines": "Entries for each draw close at 11:59 PM Alberta time (UTC-6) on the last day of the quarter (March 31, June 30, September 30 and December 31).",
       "REQUIRED_winnerNotification": "The winner is contacted by email and has 14 days to respond. If there is no response, another winner is drawn.",
       "REQUIRED_skillTestingQuestion": "Winner must correctly answer a mathematical skill-testing question.",
       "REQUIRED_noPurchase": "No purchase necessary.",

@@ -2,6 +2,7 @@
 import Base from './Base.astro';
 import business from '../data/business.json';
 import { breadcrumbJsonLd } from '../lib/menu';
+import { restaurantJsonLd } from '../lib/restaurant';
 interface Props {
   title: string;            // <title>
   description: string;      // meta description
@@ -31,7 +32,7 @@ const crumbs = breadcrumbJsonLd([
 ]);
 const night = theme === 'night';
 ---
-<Base title={title} description={description} jsonLd={[...jsonLd, crumbs]}>
+<Base title={title} description={description} jsonLd={[restaurantJsonLd(), ...jsonLd, crumbs]}>
   <div class:list={['menu-page', { 'theme-night': night }]} data-theme={night ? 'night' : undefined}>
     <header class="mp-hero container">
       <nav class="crumbs" aria-label="Breadcrumb">

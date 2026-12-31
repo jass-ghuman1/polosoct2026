@@ -23,6 +23,26 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+[[headers]]
+  for = "/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+
+[[headers]]
+  for = "/menu/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+
+[[headers]]
+  for = "/blog/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+
+[[headers]]
+  for = "/agents.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+
 # --- SEO migration (see docs/SEO-MIGRATION.md) ---
 [[redirects]]
   from = "/gallery.html"

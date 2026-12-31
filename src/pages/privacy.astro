@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import business from '../data/business.json';
+import { breadcrumbJsonLd } from '../lib/menu';
+const b = business;
+const jsonLd = [breadcrumbJsonLd([{ name: 'Home', url: `${b.url}/` }, { name: 'Privacy', url: `${b.url}/privacy` }])];
+---
+<Base
+  title="Privacy | Polos Social Lounge, Sherwood Park"
+  description="What poloslounge.com collects: Toast reservations and orders, the gift-card email sign-up, Google Analytics, and the Meta Pixel. The website itself does not store a guest database."
+  jsonLd={jsonLd}
+>
+  <header class="page-hero container">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Privacy</li></ol></nav>
+    <p class="eyebrow">Polos · Sherwood Park</p>
+    <h1 class="h1">Privacy</h1>
+  </header>
+  <section class="container privacy-copy">
+    <p class="lede">This page describes what poloslounge.com actually does with information when you visit or use the links on the site. It is a plain account of the current website, not a full legal policy.</p>
+
+    <h2 class="section-title">Who we are</h2>
+    <p>{b.name} is at {b.address.line1}, {b.address.city}, {b.address.regionName} {b.address.postalCode}. Phone {b.phone.display}. Email <a href={`mailto:${b.email}`}>{b.email}</a>.</p>
+
+    <h2 class="section-title">What this website stores</h2>
+    <p>The public website does not run its own guest database and does not include a contact form that saves messages on this site. If you call, email, or walk in, that conversation is handled off this website.</p>
+    <p>The “Win a $200 gift card” popup can remember, in your browser’s local storage, whether you closed it or used the sign-up link. That note stays on your device. The website does not receive the email address you type on Toast.</p>
+
+    <h2 class="section-title">Toast pages we link to</h2>
+    <p>Reserve a table, Order online, gift cards, private-event enquiries, and the email-list sign-up open Toast pages. Toast collects whatever you enter there, such as a name, phone number, email address, party details, or payment information, under Toast’s own terms. We use those Toast tools to take reservations, pickup orders, gift-card purchases, event leads, and contest entries.</p>
+    <p>Giveaway sign-up: {b.giveaway.rules.privacy} Contest questions: {b.giveaway.rules.REQUIRED_contactEmail}.</p>
+
+    <h2 class="section-title">Analytics and advertising tags</h2>
+    <p>On the live site only, we load Google Analytics 4 ({b.analytics.ga4}) and the Meta Pixel ({b.analytics.metaPixel}). Those tags can record page views and clicks on reserve, order, phone, directions, menu, events, and play links. Preview and staging copies of the site do not load those tags.</p>
+    <p>Google Tag Manager and Google Ads tags are not configured on this site right now.</p>
+
+    <h2 class="section-title">Maps and other sites</h2>
+    <p>The homepage and contact page embed a Google Map. Google, Toast, Instagram, Facebook, X, and the Polos Play site have their own privacy practices when you open them.</p>
+
+    <h2 class="section-title">Questions</h2>
+    <p>For a privacy question about this website, email <a href={`mailto:${b.email}`}>{b.email}</a> or call <a href={`tel:${b.phone.tel}`} data-track="phone_click" data-track-location="privacy">{b.phone.display}</a>.</p>
+  </section>
+</Base>
+<style>
+  .privacy-copy { max-width: 42rem; padding-bottom: var(--section-pad); display: grid; gap: var(--s-4); }
+  .privacy-copy h2 { margin-top: var(--s-5); }
+  .privacy-copy a { text-underline-offset: 3px; }
+</style>

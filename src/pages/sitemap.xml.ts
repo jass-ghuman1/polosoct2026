@@ -18,6 +18,7 @@ const routes: [string, string[]][] = [
   ['/gallery', ['src/pages/gallery.astro']],
   ['/about', ['src/pages/about.astro']],
   ['/contact', ['src/pages/contact.astro']],
+  ['/privacy', ['src/pages/privacy.astro']],
   ['/giveaway', ['src/pages/giveaway.astro']],
 ];
 
